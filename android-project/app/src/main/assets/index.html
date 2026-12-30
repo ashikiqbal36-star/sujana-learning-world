@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#9875e8">
+<meta name="description" content="সুজানার জন্য বাংলা ও ইংরেজি শেখার নিরাপদ, আনন্দময় খেলার অ্যাপ।">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<title>সুজানার শেখার দুনিয়া</title>
+<style>
+:root{--ink:#30264b;--muted:#766c88;--line:#e9e2f5;--purple:#805ad5;--pink:#ffb6d5;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff4fa,#f2f0ff);font-family:system-ui,"Noto Sans Bengali",sans-serif;color:var(--ink);min-height:100vh}
+main{max-width:780px;margin:auto;padding:14px 13px 30px}.hero{background:linear-gradient(120deg,#ffc4df,#c9c5ff,#b9e9ff);border-radius:26px;padding:20px 15px;text-align:center;box-shadow:0 8px 24px #7962aa18}.hero .art{font-size:46px}.hero h1{font-size:clamp(23px,6vw,32px);margin:4px 0}.hero p{margin:4px 0}.stats{display:flex;justify-content:space-between;gap:8px;margin:14px 2px;font-weight:750;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile,.panel,.mini{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 16px #4d39750b}.tile{padding:14px 7px;text-align:center;color:var(--ink);font:inherit;cursor:pointer}.tile .emoji{font-size:39px}.tile strong{display:block;font-size:17px}.tile small{color:var(--muted)}button{font-family:inherit}.btn{border:0;border-radius:14px;padding:12px 14px;background:var(--purple);color:white;font-size:15px;font-weight:750;cursor:pointer}.btn.light{background:#f3effc;color:#4b367e;border:1px solid var(--line)}.btn:disabled{opacity:.4}.panel{padding:14px;margin-top:13px}.hidden{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}.lesson{text-align:center;padding:10px 0}.picture{font-size:clamp(65px,20vw,105px);line-height:1.35}.bn{font-size:25px;font-weight:850}.en{font-size:21px;font-weight:750;margin-top:4px}.soundrow,.navrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.progress{height:7px;background:#eee8f7;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:#a78bfa;transition:width .2s}.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.answer{background:#fff;border:2px solid var(--line);border-radius:15px;padding:14px 5px;font-size:17px;font-weight:750;color:var(--ink)}.answer.correct{border-color:#34b27a;background:#effcf5}.answer.wrong{border-color:#ef7777;background:#fff2f2}.feedback{font-weight:800;text-align:center;min-height:28px;margin:12px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}.mini{padding:12px;margin-top:12px}.settings{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;color:var(--ink)}.note{font-size:12px;color:var(--muted);line-height:1.5}.celebrate{font-size:22px;text-align:center;min-height:30px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-reduced-motion:no-preference){.tile:active,.btn:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="art">🌈 🦋 🌸</div><h1>সুজানার শেখার দুনিয়া</h1><p><b>Sujana's Learning World</b></p><p>খেলব, শিখব, আনন্দ করব! 💗</p></header>
+<div class="stats"><span>⭐ আমার তারকা: <span id="stars">0</span></span><span>🌼 আজকের শেখা: <span id="learned">0</span></span></div>
+<section id="home" class="grid" aria-label="শেখার বিষয়">
+<button class="tile" data-kind="letters"><div class="emoji">🔤</div><strong>বর্ণমালা</strong><small>Alphabet</small></button>
+<button class="tile" data-kind="numbers"><div class="emoji">🔢</div><strong>সংখ্যা</strong><small>Numbers</small></button>
+<button class="tile" data-kind="colors"><div class="emoji">🎨</div><strong>রং চিনি</strong><small>Colors</small></button>
+<button class="tile" data-kind="animals"><div class="emoji">🐱</div><strong>পশু-পাখি</strong><small>Animals</small></button>
+<button class="tile" data-kind="shapes"><div class="emoji">🔺</div><strong>আকৃতি</strong><small>Shapes</small></button>
+<button class="tile" data-kind="quiz"><div class="emoji">🧩</div><strong>মজার কুইজ</strong><small>Fun Quiz</small></button>
+<button class="tile" data-kind="daily"><div class="emoji">🌟</div><strong>আজকের চ্যালেঞ্জ</strong><small>Daily Challenge</small></button>
+<button class="tile" data-kind="rhymes"><div class="emoji">🎵</div><strong>ছড়া ও শব্দ</strong><small>Words & Sounds</small></button>
+<button class="tile" data-kind="shapes2"><div class="emoji">🧠</div><strong>মনে রাখি</strong><small>Memory Game</small></button>
+</section>
+<section id="lesson" class="panel hidden">
+<div class="toolbar"><button class="btn light" id="back">← ফিরে যাই</button><b id="lessonTitle"></b><span id="count"></span></div>
+<div class="progress"><span id="bar" style="width:0%"></span></div>
+<div class="lesson"><div class="picture" id="picture">🍎</div><div class="bn" id="bn"></div><div class="en" id="en"></div></div>
+<div class="soundrow"><button class="btn" id="sayBn">🔊 বাংলা শুনি</button><button class="btn" id="sayEn">🔊 English</button></div>
+<div class="navrow"><button class="btn light" id="prev">← আগেরটি</button><button class="btn" id="next">পরেরটি →</button></div>
+</section>
+<section id="quiz" class="panel hidden">
+<div class="toolbar"><button class="btn light" id="qback">← ফিরে যাই</button><b>🧩 সুজানার মজার কুইজ</b><span id="qcount"></span></div>
+<div class="lesson"><div class="picture" id="qemoji">🍎</div><div class="bn" id="question"></div></div>
+<div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="btn hidden" id="qnext" style="width:100%">পরের প্রশ্ন →</button>
+</section>
+<section id="memory" class="panel hidden">
+<div class="toolbar"><button class="btn light" id="mback">← ফিরে যাই</button><b>🧠 মনে রাখি</b></div>
+<p class="note">একই রকম দুটি ছবি খুঁজে বের করো।</p><div id="memoryGrid" class="answers"></div><div class="feedback" id="memoryFeedback"></div>
+</section>
+<section class="mini">
+<div class="toolbar"><b>🔊 কণ্ঠের সেটিং</b><button id="testVoice" class="btn light">কণ্ঠ পরীক্ষা</button></div>
+<div class="settings"><button class="pill" id="voiceBn">বাংলা কণ্ঠ</button><button class="pill" id="voiceEn">English voice</button></div>
+<p class="note">কণ্ঠ শোনার সুবিধা ফোনের Text-to-Speech ভয়েসের ওপর নির্ভর করে। বাংলা বা ইংরেজি কণ্ঠ না এলে ফোনের Settings থেকে সংশ্লিষ্ট ভাষার voice data যোগ করুন।</p>
+</section>
+<p class="footer">💗 ছোট ছোট ধাপে শেখাই আনন্দ! · কোনো অ্যাকাউন্ট বা ইন্টারনেট প্রয়োজন নেই (প্রথমবার ইনস্টল/লোডের পর)।</p>
+</main>
+<script>
+const data={
+letters:{title:"বর্ণমালা | Alphabet",items:[["অ","অজগর","A","Apple","🍎"],["আ","আম","B","Ball","⚽"],["ই","ইঁদুর","C","Cat","🐱"],["ঈ","ঈগল","D","Dog","🐶"],["উ","উট","E","Elephant","🐘"],["ক","কলম","F","Fish","🐟"],["খ","খরগোশ","G","Goat","🐐"],["গ","গরু","H","House","🏠"],["চ","চশমা","I","Ice cream","🍦"],["জ","জাহাজ","J","Juice","🧃"]]},
+numbers:{title:"সংখ্যা | Numbers",items:[["১","এক","1","One","☝️"],["২","দুই","2","Two","✌️"],["৩","তিন","3","Three","🎈"],["৪","চার","4","Four","🧸"],["৫","পাঁচ","5","Five","⭐"],["৬","ছয়","6","Six","🌼"],["৭","সাত","7","Seven","🦋"],["৮","আট","8","Eight","🍬"],["৯","নয়","9","Nine","🎀"],["১০","দশ","10","Ten","🎉"]]},
+colors:{title:"রং চিনি | Colors",items:[["লাল","লাল রং","Red","Red color","🔴"],["নীল","নীল রং","Blue","Blue color","🔵"],["হলুদ","হলুদ রং","Yellow","Yellow color","🟡"],["সবুজ","সবুজ রং","Green","Green color","🟢"],["কমলা","কমলা রং","Orange","Orange color","🟠"],["গোলাপি","গোলাপি রং","Pink","Pink color","🌸"],["বেগুনি","বেগুনি রং","Purple","Purple color","🟣"],["সাদা","সাদা রং","White","White color","⚪"]]},
+animals:{title:"পশু-পাখি | Animals",items:[["বিড়াল","বিড়াল","Cat","Cat","🐱"],["কুকুর","কুকুর","Dog","Dog","🐶"],["গরু","গরু","Cow","Cow","🐮"],["হাতি","হাতি","Elephant","Elephant","🐘"],["পাখি","পাখি","Bird","Bird","🐦"],["মাছ","মাছ","Fish","Fish","🐟"],["সিংহ","সিংহ","Lion","Lion","🦁"],["খরগোশ","খরগোশ","Rabbit","Rabbit","🐰"],["হাঁস","হাঁস","Duck","Duck","🦆"],["ঘোড়া","ঘোড়া","Horse","Horse","🐴"]]},
+shapes:{title:"আকৃতি | Shapes",items:[["গোল","বৃত্ত","Circle","Circle","⭕"],["চৌকো","বর্গ","Square","Square","🟦"],["ত্রিভুজ","ত্রিভুজ","Triangle","Triangle","🔺"],["আয়ত","আয়তক্ষেত্র","Rectangle","Rectangle","▭"],["তারা","তারার আকৃতি","Star","Star","⭐"],["হৃদয়","হৃদয়","Heart","Heart","💗"]]},
+rhymes:{title:"ছড়া ও শব্দ | Words",items:[["মা","মা","Mother","Mother","👩"],["বাবা","বাবা","Father","Father","👨"],["বই","বই","Book","Book","📚"],["ফুল","ফুল","Flower","Flower","🌷"],["চাঁদ","চাঁদ","Moon","Moon","🌙"],["সূর্য","সূর্য","Sun","Sun","☀️"]]}
+};
+const qs=[["🍎","Apple কোনটি?",["আপেল","আম","কলা","কমলা"],0],["🐱","Cat মানে কী?",["কুকুর","বিড়াল","গরু","মাছ"],1],["🔴","Red মানে কোন রং?",["নীল","সবুজ","লাল","হলুদ"],2],["🐘","Elephant মানে কী?",["হাতি","পাখি","ঘোড়া","বিড়াল"],0],["⭐","Star মানে কী?",["চাঁদ","সূর্য","তারা","ফুল"],2],["🐶","Dog মানে কী?",["বিড়াল","কুকুর","মাছ","গরু"],1],["🟢","Green মানে কোন রং?",["লাল","সবুজ","কালো","সাদা"],1],["🐦","Bird মানে কী?",["মাছ","হাতি","পাখি","গরু"],2]];
+let kind="letters",idx=0,qi=0,stars=Number(localStorage.getItem("sujanaStars")||0),learned=Number(localStorage.getItem("sujanaLearned")||0),answered=false,memFirst=null,memLock=false,memMatched=0;
+const $=id=>document.getElementById(id);$("stars").textContent=stars;$("learned").textContent=learned;
+function speak(text,lang){if(!("speechSynthesis"in window)){alert("এই ডিভাইসে কণ্ঠ শোনার সুবিধা নেই।");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.82;const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)}
+function addStar(){stars++;localStorage.setItem("sujanaStars",stars);$("stars").textContent=stars}
+function home(){["lesson","quiz","memory"].forEach(x=>$(x).classList.add("hidden"));$("home").classList.remove("hidden");if("speechSynthesis"in window)speechSynthesis.cancel()}
+function show(){const d=data[kind],a=d.items[idx];$("lessonTitle").textContent=d.title;$("count").textContent=(idx+1)+" / "+d.items.length;$("picture").textContent=a[4];$("bn").textContent=a[0]+" — "+a[1];$("en").textContent=a[2]+" — "+a[3];$("bar").style.width=((idx+1)/d.items.length*100)+"%";$("prev").disabled=idx===0;$("next").textContent=idx===d.items.length-1?"আবার শুরু ↻":"পরেরটি →"}
+function open(k){kind=k;$("home").classList.add("hidden");$("memory").classList.add("hidden");if(k==="quiz"){$("lesson").classList.add("hidden");$("quiz").classList.remove("hidden");qi=0;drawQ()}else if(k==="shapes2"){$("lesson").classList.add("hidden");$("quiz").classList.add("hidden");$("memory").classList.remove("hidden");startMemory()}else{idx=0;$("quiz").classList.add("hidden");$("lesson").classList.remove("hidden");show()}}
+document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>open(b.dataset.kind)));
+$("back").onclick=$("qback").onclick=$("mback").onclick=home;
+$("sayBn").onclick=()=>{const a=data[kind].items[idx];speak(a[0]+"। "+a[1],"bn-BD")};
+$("sayEn").onclick=()=>{const a=data[kind].items[idx];speak(a[2]+". "+a[3],"en-US")};
+$("prev").onclick=()=>{idx=Math.max(0,idx-1);show()};
+$("next").onclick=()=>{idx=(idx+1)%data[kind].items.length;show();learned++;localStorage.setItem("sujanaLearned",learned);$("learned").textContent=learned};
+function drawQ(){answered=false;const q=qs[qi];$("qemoji").textContent=q[0];$("question").textContent=q[1];$("qcount").textContent=(qi+1)+" / "+qs.length;$("feedback").textContent="";$("qnext").classList.add("hidden");$("answers").innerHTML="";q[2].forEach((s,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=s;b.onclick=()=>{if(answered)return;answered=true;if(i===q[3]){b.classList.add("correct");addStar();$("feedback").textContent="🎉 খুব ভালো সুজানা! সঠিক উত্তর! ⭐";speak("খুব ভালো!","bn-BD")}else{b.classList.add("wrong");$("feedback").textContent="সঠিক উত্তর: "+q[2][q[3]];speak("আবার চেষ্টা করো","bn-BD")}$("qnext").classList.remove("hidden")};$("answers").appendChild(b)})}
+$("qnext").onclick=()=>{qi=(qi+1)%qs.length;drawQ()};
+function startMemory(){const deck=["🐱","🐶","🐸","🦋","🐱","🐶","🐸","🦋"].sort(()=>Math.random()-.5);memFirst=null;memLock=false;memMatched=0;$("memoryFeedback").textContent="";$("memoryGrid").innerHTML="";deck.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent="❔";b.dataset.v=v;b.dataset.i=i;b.onclick=()=>{if(memLock||b.dataset.done||b===memFirst)return;b.textContent=v;if(!memFirst){memFirst=b;return}if(memFirst.dataset.v===v){memFirst.dataset.done="1";b.dataset.done="1";memFirst.classList.add("correct");b.classList.add("correct");memFirst=null;memMatched++;addStar();if(memMatched===4)$("memoryFeedback").textContent="🌟 দারুণ! সব জোড়া মিলিয়েছো!";}else{memLock=true;const first=memFirst;memFirst=null;setTimeout(()=>{first.textContent="❔";b.textContent="❔";memLock=false},850)}};$("memoryGrid").appendChild(b)})}
+$("testVoice").onclick=()=>speak("হ্যালো সুজানা! Hello Sujana!","bn-BD");
+$("voiceBn").onclick=()=>speak("সুজানা, চলো আমরা শিখি!","bn-BD");
+$("voiceEn").onclick=()=>speak("Hello Sujana! Let's learn and play!","en-US");
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
