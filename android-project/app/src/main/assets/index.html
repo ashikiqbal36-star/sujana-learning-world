@@ -224,4 +224,29 @@ if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addE
 })();
 </script>
 
+
+<script>
+/* SUJANA_NATIVE_TTS_V1 */
+window.speak = function(text, lang) {
+  text = String(text || "");
+  lang = String(lang || "bn-BD");
+
+  if (window.AndroidTTS &&
+      typeof window.AndroidTTS.speak === "function") {
+    window.AndroidTTS.speak(text, lang);
+    return;
+  }
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    utterance.rate = 0.85;
+    window.speechSynthesis.speak(utterance);
+  } else {
+    alert("এই ডিভাইসে Voice সুবিধা পাওয়া যাচ্ছে না।");
+  }
+};
+</script>
+
 </body></html>
