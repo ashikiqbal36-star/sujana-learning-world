@@ -400,15 +400,32 @@ window.addEventListener("load",function(){
   });
 });
 
+const BUILTIN_KINDS=["letters","numbers","colors","animals","shapes","daily","rhymes","quiz"];
+function syncKindOptions(){
+ const select=$("saKind"),known=new Set([...select.options].map(o=>o.value));
+ Object.keys(docs).forEach(k=>{
+  if(!known.has(k)){const o=document.createElement("option");o.value=k;o.textContent=(docs[k].title||k)+" (অনলাইন)";select.append(o);}
+ });
+}
+function renderDynamicCategories(){
+ const h=$("home");if(!h)return;
+ h.querySelectorAll("[data-dynamic-kind]").forEach(x=>x.remove());
+ Object.keys(data).forEach(k=>{
+  if(BUILTIN_KINDS.includes(k)||!data[k]||!data[k].items)return;
+  const item=data[k].items[0]||[],b=document.createElement("button");
+  b.type="button";b.dataset.kind=k;b.dataset.dynamicKind=k;
+  b.textContent=(item[4]||"📚")+" "+data[k].title;
+  b.style.cssText="display:block;width:100%;margin:8px 0;padding:15px;border:2px solid #ead7f5;border-radius:16px;background:#fff;font-size:17px;color:#57346b;";
+  b.addEventListener("click",()=>open(k));h.append(b);
+ });
+}
 function applyDoc(doc){
-  if(!doc||doc.published!==true)return;
-  const k=doc.kind||doc.id;
-  if(k==="quiz"&&Array.isArray(doc.questions)&&doc.questions.length){
-    qs.splice(0,qs.length,...doc.questions);
-  }else if(data[k]&&Array.isArray(doc.items)&&doc.items.length){
-    data[k].title=String(doc.title||data[k].title);
-    data[k].items=doc.items;
-  }
+ if(!doc)return;
+ const k=doc.kind||doc.id;if(!k)return;
+ if(k==="quiz"){if(doc.published===true&&Array.isArray(doc.questions)&&doc.questions.length)qs.splice(0,qs.length,...doc.questions);return;}
+ if(doc.published===true&&Array.isArray(doc.items)&&doc.items.length)data[k]={title:String(doc.title||k),items:doc.items};
+ else if(!BUILTIN_KINDS.includes(k))delete data[k];
+ renderDynamicCategories();
 }
 async function refresh(){
   try{
@@ -419,6 +436,8 @@ async function refresh(){
       docs[doc.id]=doc;
       applyDoc(doc);
     });
+    syncKindOptions();
+    renderDynamicCategories();
     loadEditor();
     status("সিঙ্ক সম্পন্ন। পাওয়া গেছে "+Object.keys(docs).length+"টি অনলাইন বিষয়।");
   }catch(e){status("সিঙ্ক ব্যর্থ: "+e.message);}
@@ -426,11 +445,11 @@ async function refresh(){
 function kindNow(){return $("saKind").value;}
 function fallbackItems(k){
   if(k==="quiz")return qs.map(q=>q.slice());
-  return (data[k]&&data[k].items?data[k].items:[]).map(a=>a.slice());
+  return (data[k]&&Array.isArray(data[k].items)?data[k].items:[]).map(a=>a.slice());
 }
 function loadEditor(){
   const k=kindNow(),doc=docs[k];
-  $("saTitle").value=doc&&doc.title?doc.title:(k==="quiz"?"কুইজ":data[k].title);
+  $("saTitle").value=doc&&doc.title?doc.title:(k==="quiz"?"কুইজ":(data[k]&&data[k].title||k));
   $("saPublished").checked=doc?doc.published===true:true;
   const rows=doc?(k==="quiz"?(doc.questions||[]):(doc.items||[])):fallbackItems(k);
   $("saHelp").textContent=k==="quiz"?"প্রশ্ন, চারটি উত্তর এবং সঠিক উত্তরের নম্বর দিন (১ থেকে ৪)।":"বাংলা শব্দ, বাংলা বর্ণনা, English word, English description ও Emoji দিন।";
@@ -474,6 +493,30 @@ function addRow(values){
   $("saRows").append(row);
 }
 $("saAdd").addEventListener("click",()=>addRow([]));
+
+// SUJANA_DYNAMIC_CATEGORY_MANAGER_V2
+(function(){
+ const area=document.createElement("div");
+ area.style.cssText="margin:12px 0;padding:12px;border:1px solid #d9c7e8;border-radius:12px;";
+ const h=document.createElement("strong");h.textContent="➕ নতুন শেখার বিষয় তৈরি";
+ const id=document.createElement("input");id.placeholder="ইংরেজি ID: যেমন fruits";
+ id.style.cssText="display:block;width:100%;margin:8px 0;padding:10px;box-sizing:border-box;";
+ const title=document.createElement("input");title.placeholder="ক্যাটাগরির শিরোনাম";title.style.cssText=id.style.cssText;
+ const btn=document.createElement("button");btn.type="button";btn.textContent="ক্যাটাগরি তৈরি করুন";
+ btn.onclick=()=>{
+  const k=id.value.trim(),t=title.value.trim();
+  if(!/^[A-Za-z0-9_-]{1,50}$/.test(k)){status("ID ইংরেজি অক্ষর/সংখ্যা এবং _ বা - দিয়ে লিখুন।");return;}
+  if(BUILTIN_KINDS.includes(k)||docs[k]||data[k]){status("এই ক্যাটাগরি আগে থেকেই আছে।");return;}
+  if(!t){status("শিরোনাম লিখুন।");return;}
+  data[k]={title:t,items:[]};
+  const o=document.createElement("option");o.value=k;o.textContent=t+" (নতুন)";
+  $("saKind").append(o);$("saKind").value=k;loadEditor();
+  status("ক্যাটাগরি তৈরি হয়েছে। এখন কনটেন্ট যোগ করে Save করুন।");
+  id.value="";title.value="";
+ };
+ area.append(h,id,title,btn);$("saEditor").insertBefore(area,$("saEditor").firstChild);
+})();
+
 $("saKind").addEventListener("change",loadEditor);
 $("saRefresh").addEventListener("click",refresh);
 
@@ -496,57 +539,51 @@ $("saLogout").addEventListener("click",async()=>{
 });
 
 $("saSave").addEventListener("click",async function(){
-  const k=kindNow(),rows=[...$("saRows").children];
-  const title=$("saTitle").value.trim();
-  if(!title){status("শিরোনাম লিখুন।");return;}
-  let values=[];
-  for(const row of rows){
-    const inputs=[...row.querySelectorAll("input")].map(x=>x.value.trim());
-    if(k==="quiz"){
-      if(!inputs[1])continue;
-      const options=inputs[2].split("|").map(x=>x.trim()).filter(Boolean);
-      const correct=Number(inputs[3])-1;
-      if(options.length!==4||!Number.isInteger(correct)||correct<0||correct>3){
-        status("প্রতিটি কুইজে চারটি উত্তর দিন এবং সঠিক উত্তরের নম্বর ১-৪ দিন।");return;
-      }
-      values.push([inputs[0]||"❓",inputs[1],options,correct]);
-    }else{
-      if(inputs.every(x=>!x))continue;
-      if(inputs.length!==5){status("কনটেন্টের তথ্য অসম্পূর্ণ।");return;}
-      values.push(inputs);
-    }
-  }
-  if(!values.length){status("কমপক্ষে একটি কনটেন্ট যোগ করুন।");return;}
-  const payload={kind:k,title:title,published:$("saPublished").checked};
-  if(k==="quiz")payload.questions=values;else payload.items=values;
-  this.disabled=true;
-  try{
-    await call("saveContent",[k,payload]);
-    docs[k]={id:k,...payload};
-    applyDoc(docs[k]);
-    status("সেভ সফল হয়েছে। অনলাইন কনটেন্ট আপডেট হয়েছে।");
-    if(k==="quiz")qs.splice(0,qs.length,...values);
-    else{data[k].title=title;data[k].items=values;}
-  }catch(e){status("Save ব্যর্থ: "+e.message);}
-  finally{this.disabled=false;}
+ const k=kindNow(),rows=[...$("saRows").children],title=$("saTitle").value.trim();
+ if(!title){status("শিরোনাম লিখুন।");return;}
+ let values=[];
+ for(const row of rows){
+  const v=[...row.querySelectorAll("input")].map(x=>x.value.trim());
+  if(k==="quiz"){
+   if(!v[1])continue;
+   const options=v[2].split("|").map(x=>x.trim()).filter(Boolean),correct=Number(v[3])-1;
+   if(options.length!==4||!Number.isInteger(correct)||correct<0||correct>3){status("কুইজে চারটি উত্তর এবং সঠিক নম্বর ১-৪ দিন।");return;}
+   values.push([v[0]||"❓",v[1],options,correct]);
+  }else{if(v.every(x=>!x))continue;if(v.length!==5){status("কনটেন্টের তথ্য অসম্পূর্ণ।");return;}values.push(v);}
+ }
+ if(!values.length){status("কমপক্ষে একটি কনটেন্ট যোগ করুন।");return;}
+ const payload={kind:k,title,published:$("saPublished").checked};
+ if(k==="quiz")payload.questions=values;else payload.items=values;
+ this.disabled=true;
+ try{
+  await call("saveContent",[k,payload]);docs[k]={id:k,...payload};applyDoc(docs[k]);
+  if(k==="quiz"&&payload.published)qs.splice(0,qs.length,...values);
+  if(k!=="quiz"&&payload.published)data[k]={title,items:values};
+  if(k!=="quiz"&&!payload.published&&!BUILTIN_KINDS.includes(k))delete data[k];
+  syncKindOptions();renderDynamicCategories();
+  status("সেভ সফল হয়েছে। অনলাইন কনটেন্ট আপডেট হয়েছে।");
+ }catch(e){status("Save ব্যর্থ: "+e.message);}
+ finally{this.disabled=false;}
 });
 $("saDeleteDoc").addEventListener("click",async()=>{
-  const k=kindNow();
-  if(!docs[k]){status("এই বিষয়ের কোনো অনলাইন ডকুমেন্ট পাওয়া যায়নি।");return;}
-  if(!confirm("অনলাইন থেকে সম্পূর্ণ বিষয়টি মুছে ফেলবেন?"))return;
-  try{
-    await call("deleteContent",[k]);
-    delete docs[k];
-    status("অনলাইন ডকুমেন্ট মুছে ফেলা হয়েছে। অ্যাপের প্রাথমিক কনটেন্ট থাকবে।");
-    loadEditor();
-  }catch(e){status("Delete ব্যর্থ: "+e.message);}
+ const k=kindNow();
+ if(!docs[k]){status("অনলাইন ডকুমেন্ট পাওয়া যায়নি।");return;}
+ if(!confirm("অনলাইন থেকে সম্পূর্ণ বিষয়টি মুছে ফেলবেন?"))return;
+ try{
+  await call("deleteContent",[k]);delete docs[k];
+  if(!BUILTIN_KINDS.includes(k))delete data[k];
+  const o=[...$("saKind").options].find(x=>x.value===k);
+  if(o&&!BUILTIN_KINDS.includes(k))o.remove();
+  renderDynamicCategories();$("saKind").value="letters";loadEditor();
+  status("অনলাইন ডকুমেন্ট মুছে ফেলা হয়েছে।");
+ }catch(e){status("Delete ব্যর্থ: "+e.message);}
 });
-
 // শিক্ষার্থীর অ্যাপে প্রকাশিত অনলাইন কনটেন্ট সিঙ্ক
 window.addEventListener("load",function(){
   if(!bridge)return;
   call("fetchContent",[]).then(result=>{
     (result.data||[]).forEach(applyDoc);
+    renderDynamicCategories();
   }).catch(e=>{
     console.log("Sujana content sync:",e.message);
   });
