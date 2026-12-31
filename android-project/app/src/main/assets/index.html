@@ -548,27 +548,45 @@ $("saAdd").addEventListener("click",()=>addRow([]));
   btn.textContent = "তালিকা Import করুন";
   btn.style.cssText = "margin-top:8px;padding:10px 16px;border-radius:8px;";
 
-  btn.addEventListener("click", function(){
-    const lines = area.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    if(!lines.length){
-      status("আগে তথ্য Paste করুন।");
-      return;
-    }
+  btn.onclick = function(){
+    try {
+      status("Bulk Import শুরু হয়েছে...");
 
-    const parsed = [];
-    for(let i=0;i<lines.length;i++){
-      const fields = lines[i].split("|").map(x=>x.trim());
-      if(fields.length !== 5 || fields.some(x=>!x)){
-        status("লাইন "+(i+1)+"-এ সমস্যা। প্রতিটি লাইনে ঠিক ৫টি তথ্য দিন।");
+      if(kindNow() === "quiz"){
+        status("Quiz-এর জন্য এই ৫-কলামের Import ব্যবহার করা যাবে না। অন্য ক্যাটাগরি নির্বাচন করুন।");
         return;
       }
-      parsed.push(fields);
-    }
 
-    parsed.forEach(item=>addRow(item));
-    area.value = "";
-    status(parsed.length+"টি নতুন Row তৈরি হয়েছে। এখন Save করুন।");
-  });
+      const lines = area.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+
+      if(!lines.length){
+        status("আগে তথ্য Paste করুন।");
+        return;
+      }
+
+      const parsed = [];
+      for(let i=0;i<lines.length;i++){
+        const fields = lines[i].split("|").map(x=>x.trim());
+        if(fields.length !== 5 || fields.some(x=>!x)){
+          status("লাইন "+(i+1)+"-এ সমস্যা। ঠিক ৫টি পূর্ণ তথ্য দিন।");
+          return;
+        }
+        parsed.push(fields);
+      }
+
+      if(typeof addRow !== "function"){
+        status("Import ব্যর্থ: addRow ফাংশন পাওয়া যায়নি।");
+        return;
+      }
+
+      parsed.forEach(item=>addRow(item));
+      area.value = "";
+      status(parsed.length+"টি নতুন Row তৈরি হয়েছে। এখন Save করুন।");
+    } catch(e) {
+      console.error("Sujana Bulk Import Error:",e);
+      status("Import ব্যর্থ: "+(e.message || String(e)));
+    }
+  };
 
   wrap.append(heading, help, area, btn);
   rows.insertAdjacentElement("afterend", wrap);
