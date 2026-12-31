@@ -112,11 +112,19 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-        } else {
+        if (web == null) {
             super.onBackPressed();
+            return;
         }
+
+        web.evaluateJavascript(
+            "(function(){try{return window.sujanaHandleAndroidBack ? (window.sujanaHandleAndroidBack() ? 'handled' : 'exit') : 'exit';}catch(e){return 'exit';}})();",
+            result -> {
+                if (!"\\"handled\\"".equals(result)) {
+                    finish();
+                }
+            }
+        );
     }
 
     @Override

@@ -71,6 +71,18 @@ const $=id=>document.getElementById(id);$("stars").textContent=stars;$("learned"
 function speak(text,lang){if(!("speechSynthesis"in window)){alert("এই ডিভাইসে কণ্ঠ শোনার সুবিধা নেই।");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.82;const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));if(v)u.voice=v;speechSynthesis.speak(u)}
 function addStar(){stars++;localStorage.setItem("sujanaStars",stars);$("stars").textContent=stars}
 function home(){["lesson","quiz","memory"].forEach(x=>$(x).classList.add("hidden"));$("home").classList.remove("hidden");if("speechSynthesis"in window)speechSynthesis.cancel()}
+
+/* SUJANA_ANDROID_BACK_FIX_V1 */
+window.sujanaHandleAndroidBack = function() {
+  const homeScreen = $("home");
+
+  if (!homeScreen || !homeScreen.classList.contains("hidden")) {
+    return false;
+  }
+
+  home();
+  return true;
+};
 function show(){const d=data[kind],a=d.items[idx];$("lessonTitle").textContent=d.title;$("count").textContent=(idx+1)+" / "+d.items.length;$("picture").textContent=a[4];$("bn").textContent=a[0]+" — "+a[1];$("en").textContent=a[2]+" — "+a[3];$("bar").style.width=((idx+1)/d.items.length*100)+"%";$("prev").disabled=idx===0;$("next").textContent=idx===d.items.length-1?"আবার শুরু ↻":"পরেরটি →"}
 function open(k){kind=k;$("home").classList.add("hidden");$("memory").classList.add("hidden");if(k==="quiz"){$("lesson").classList.add("hidden");$("quiz").classList.remove("hidden");qi=0;drawQ()}else if(k==="shapes2"){$("lesson").classList.add("hidden");$("quiz").classList.add("hidden");$("memory").classList.remove("hidden");startMemory()}else{idx=0;$("quiz").classList.add("hidden");$("lesson").classList.remove("hidden");show()}}
 document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>open(b.dataset.kind)));
