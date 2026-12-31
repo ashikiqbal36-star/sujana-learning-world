@@ -313,8 +313,12 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 Map<String, Object> data = document.getData();
                 if (data == null) continue;
 
-                data.put("id", document.getId());
-                items.put(new JSONObject(data));
+                // Firestore Timestamp JSON-এ পাঠানোর প্রয়োজন নেই।
+                Map<String, Object> safeData =
+                        new java.util.HashMap<>(data);
+                safeData.remove("updatedAt");
+                safeData.put("id", document.getId());
+                items.put(new JSONObject(safeData));
             }
 
             JSONObject result = new JSONObject();

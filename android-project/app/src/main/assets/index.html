@@ -261,4 +261,297 @@ window.speak = function(text, lang) {
 };
 </script>
 
+
+<style id="sujana-admin-style">
+#sujanaAdmin{position:fixed;inset:0;z-index:999999;background:#fff7fc;color:#34243c;overflow:auto;padding:14px;font-family:inherit}
+#sujanaAdmin.hidden{display:none}
+#sujanaAdmin .sa-card{max-width:760px;margin:12px auto;background:white;border:1px solid #f0d8eb;border-radius:18px;padding:16px;box-shadow:0 5px 22px #00000010}
+#sujanaAdmin h2,#sujanaAdmin h3{margin:5px 0 12px}
+#sujanaAdmin label{display:block;font-weight:600;margin:10px 0 5px}
+#sujanaAdmin input,#sujanaAdmin select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #d9c5d5;border-radius:10px;background:white;color:#302536;font:inherit}
+#sujanaAdmin button{border:0;border-radius:10px;padding:10px 14px;margin:5px 3px;background:#8b55a5;color:white;font:inherit;font-weight:600}
+#sujanaAdmin button.sa-light{background:#eee4f0;color:#49354f}
+#sujanaAdmin button.sa-danger{background:#b84b65}
+#sujanaAdmin .sa-row{border:1px solid #eadce9;border-radius:12px;padding:10px;margin:10px 0;background:#fffaff}
+#sujanaAdmin .sa-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sujanaAdmin .sa-muted{color:#756879;font-size:13px}
+#sujanaAdmin .sa-actions{display:flex;flex-wrap:wrap;gap:5px}
+#sujanaAdmin .sa-status{padding:10px;border-radius:10px;background:#f4eaf5;margin:10px 0;white-space:pre-wrap}
+@media(max-width:520px){#sujanaAdmin .sa-grid{grid-template-columns:1fr}}
+</style>
+
+<div id="sujanaAdmin" class="hidden">
+  <div class="sa-card">
+    <div class="sa-actions" style="justify-content:space-between;align-items:center">
+      <h2>🔐 Sujana Admin Panel</h2>
+      <button type="button" class="sa-light" id="saClose">বন্ধ করুন ✕</button>
+    </div>
+    <div id="saStatus" class="sa-status">Admin Panel প্রস্তুত হচ্ছে...</div>
+
+    <section id="saLogin">
+      <h3>Admin Login</h3>
+      <p class="sa-muted">শুধু অনুমোদিত Admin অ্যাকাউন্ট দিয়ে প্রবেশ করুন।</p>
+      <label for="saEmail">Admin Email</label>
+      <input id="saEmail" type="email" autocomplete="username" placeholder="আপনার Admin email">
+      <label for="saPassword">Password</label>
+      <input id="saPassword" type="password" autocomplete="current-password" placeholder="Admin password">
+      <button type="button" id="saLoginBtn">Login</button>
+    </section>
+
+    <section id="saEditor" style="display:none">
+      <div class="sa-actions">
+        <button type="button" class="sa-light" id="saRefresh">☁️ অনলাইন থেকে আনুন</button>
+        <button type="button" class="sa-light" id="saLogout">Logout</button>
+      </div>
+      <label for="saKind">কোন বিষয় সম্পাদনা করবেন?</label>
+      <select id="saKind">
+        <option value="letters">বর্ণমালা</option>
+        <option value="numbers">সংখ্যা</option>
+        <option value="colors">রং</option>
+        <option value="animals">পশু-পাখি</option>
+        <option value="shapes">আকৃতি</option>
+        <option value="daily">আজকের চ্যালেঞ্জ</option>
+        <option value="rhymes">ছড়া ও শব্দ</option>
+        <option value="quiz">কুইজ</option>
+      </select>
+      <label for="saTitle">বিষয়ের শিরোনাম</label>
+      <input id="saTitle" placeholder="যেমন: বর্ণমালা | Alphabet">
+      <label><input id="saPublished" type="checkbox" checked style="width:auto"> শিক্ষার্থীদের জন্য Publish করুন</label>
+      <p class="sa-muted" id="saHelp">প্রতিটি ঘরে বাংলা ও ইংরেজি তথ্য এবং একটি Emoji দিন।</p>
+      <div id="saRows"></div>
+      <div class="sa-actions">
+        <button type="button" id="saAdd">＋ নতুন বিষয় যোগ</button>
+        <button type="button" id="saSave">☁️ Save & Publish</button>
+        <button type="button" class="sa-danger" id="saDeleteDoc">এই সম্পূর্ণ বিষয় মুছুন</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* SUJANA_ADMIN_PANEL_V1 */
+(function(){
+"use strict";
+const panel=document.getElementById("sujanaAdmin");
+if(!panel)return;
+const $=id=>document.getElementById(id);
+const bridge=window.AndroidFirebase;
+let docs={};
+let sequence=0;
+let callbacks={};
+
+function status(message){$("saStatus").textContent=message;}
+function call(method,args){
+  return new Promise((resolve,reject)=>{
+    if(!bridge){reject(new Error("এই APK-তে Firebase Bridge পাওয়া যায়নি।"));return;}
+    const id="sujana_admin_"+(++sequence)+"_"+Date.now();
+    callbacks[id]={resolve,reject};
+    try{
+      if(method==="signIn")bridge.signIn(args[0],args[1],id);
+      else if(method==="signOut")bridge.signOut(id);
+      else if(method==="fetchContent")bridge.fetchContent(id);
+      else if(method==="saveContent")bridge.saveContent(args[0],JSON.stringify(args[1]),id);
+      else if(method==="deleteContent")bridge.deleteContent(args[0],id);
+      else throw new Error("অজানা অনুরোধ");
+      setTimeout(()=>{
+        if(callbacks[id]){
+          delete callbacks[id];
+          reject(new Error("Firebase থেকে উত্তর আসেনি। ইন্টারনেট ও Firebase সংযোগ পরীক্ষা করুন।"));
+        }
+      },20000);
+    }catch(e){delete callbacks[id];reject(e);}
+  });
+}
+window.onFirebaseResult=function(id,result){
+  const c=callbacks[id];
+  if(!c)return;
+  delete callbacks[id];
+  if(result&&result.ok)c.resolve(result);
+  else c.reject(new Error((result&&result.error)||"Firebase অনুরোধ ব্যর্থ হয়েছে।"));
+};
+
+function showPanel(){
+  panel.classList.remove("hidden");
+  $("saLogin").style.display="block";
+  $("saEditor").style.display="none";
+  if(!bridge){status("এই APK-তে Firebase সুবিধা নেই। Firebase সংযুক্ত নতুন APK ইনস্টল করুন।");return;}
+  try{
+    if(bridge.isAdmin()===true){
+      $("saLogin").style.display="none";
+      $("saEditor").style.display="block";
+      refresh();
+    }else{
+      status("Admin হিসেবে প্রবেশ করতে Email ও Password দিন।");
+    }
+  }catch(e){status("Admin যাচাই করা যায়নি: "+e.message);}
+}
+function closePanel(){panel.classList.add("hidden");}
+$("saClose").addEventListener("click",closePanel);
+
+let taps=0,lastTap=0;
+window.addEventListener("load",function(){
+  const heading=document.querySelector(".hero h1");
+  if(!heading)return;
+  heading.addEventListener("click",function(){
+    const now=Date.now();
+    taps=now-lastTap<2500?taps+1:1;
+    lastTap=now;
+    if(taps>=5){taps=0;showPanel();}
+  });
+});
+
+function applyDoc(doc){
+  if(!doc||doc.published!==true)return;
+  const k=doc.kind||doc.id;
+  if(k==="quiz"&&Array.isArray(doc.questions)&&doc.questions.length){
+    qs.splice(0,qs.length,...doc.questions);
+  }else if(data[k]&&Array.isArray(doc.items)&&doc.items.length){
+    data[k].title=String(doc.title||data[k].title);
+    data[k].items=doc.items;
+  }
+}
+async function refresh(){
+  try{
+    status("অনলাইন কনটেন্ট আনা হচ্ছে...");
+    const result=await call("fetchContent",[]);
+    docs={};
+    (result.data||[]).forEach(doc=>{
+      docs[doc.id]=doc;
+      applyDoc(doc);
+    });
+    loadEditor();
+    status("সিঙ্ক সম্পন্ন। পাওয়া গেছে "+Object.keys(docs).length+"টি অনলাইন বিষয়।");
+  }catch(e){status("সিঙ্ক ব্যর্থ: "+e.message);}
+}
+function kindNow(){return $("saKind").value;}
+function fallbackItems(k){
+  if(k==="quiz")return qs.map(q=>q.slice());
+  return (data[k]&&data[k].items?data[k].items:[]).map(a=>a.slice());
+}
+function loadEditor(){
+  const k=kindNow(),doc=docs[k];
+  $("saTitle").value=doc&&doc.title?doc.title:(k==="quiz"?"কুইজ":data[k].title);
+  $("saPublished").checked=doc?doc.published===true:true;
+  const rows=doc?(k==="quiz"?(doc.questions||[]):(doc.items||[])):fallbackItems(k);
+  $("saHelp").textContent=k==="quiz"?"প্রশ্ন, চারটি উত্তর এবং সঠিক উত্তরের নম্বর দিন (১ থেকে ৪)।":"বাংলা শব্দ, বাংলা বর্ণনা, English word, English description ও Emoji দিন।";
+  $("saRows").replaceChildren();
+  rows.forEach(row=>addRow(row));
+}
+function field(value,placeholder){
+  const input=document.createElement("input");
+  input.value=value==null?"":String(value);
+  input.placeholder=placeholder;
+  return input;
+}
+function addRow(values){
+  const k=kindNow(),quiz=k==="quiz";
+  const v=Array.isArray(values)?values:[];
+  const row=document.createElement("div");
+  row.className="sa-row";
+  if(quiz){
+    row.append(
+      field(v[0]||"❓","প্রশ্নের Emoji"),
+      field(v[1]||"","প্রশ্ন লিখুন")
+    );
+    const options=field(Array.isArray(v[2])?v[2].join(" | "):"","চারটি উত্তর | দিয়ে আলাদা করুন");
+    const correct=field(Number(v[3]||0)+1,"সঠিক উত্তরের নম্বর: ১-৪");
+    row.append(options,correct);
+  }else{
+    const grid=document.createElement("div");grid.className="sa-grid";
+    [
+      field(v[0],"বাংলা শব্দ/বর্ণ"),
+      field(v[1],"বাংলা বর্ণনা"),
+      field(v[2],"English word"),
+      field(v[3],"English description"),
+      field(v[4],"Emoji")
+    ].forEach(x=>grid.append(x));
+    row.append(grid);
+  }
+  const del=document.createElement("button");
+  del.type="button";del.className="sa-danger";del.textContent="এই লাইন মুছুন";
+  del.addEventListener("click",()=>row.remove());
+  row.append(del);
+  $("saRows").append(row);
+}
+$("saAdd").addEventListener("click",()=>addRow([]));
+$("saKind").addEventListener("change",loadEditor);
+$("saRefresh").addEventListener("click",refresh);
+
+$("saLoginBtn").addEventListener("click",async function(){
+  const email=$("saEmail").value.trim(),password=$("saPassword").value;
+  if(!email||!password){status("Email ও Password দিন।");return;}
+  this.disabled=true;
+  try{
+    await call("signIn",[email,password]);
+    $("saPassword").value="";
+    $("saLogin").style.display="none";
+    $("saEditor").style.display="block";
+    await refresh();
+  }catch(e){status("Login ব্যর্থ: "+e.message);}
+  finally{this.disabled=false;}
+});
+$("saLogout").addEventListener("click",async()=>{
+  try{await call("signOut",[]);$("saEditor").style.display="none";$("saLogin").style.display="block";status("Logout সম্পন্ন।");}
+  catch(e){status(e.message);}
+});
+
+$("saSave").addEventListener("click",async function(){
+  const k=kindNow(),rows=[...$("saRows").children];
+  const title=$("saTitle").value.trim();
+  if(!title){status("শিরোনাম লিখুন।");return;}
+  let values=[];
+  for(const row of rows){
+    const inputs=[...row.querySelectorAll("input")].map(x=>x.value.trim());
+    if(k==="quiz"){
+      if(!inputs[1])continue;
+      const options=inputs[2].split("|").map(x=>x.trim()).filter(Boolean);
+      const correct=Number(inputs[3])-1;
+      if(options.length!==4||!Number.isInteger(correct)||correct<0||correct>3){
+        status("প্রতিটি কুইজে চারটি উত্তর দিন এবং সঠিক উত্তরের নম্বর ১-৪ দিন।");return;
+      }
+      values.push([inputs[0]||"❓",inputs[1],options,correct]);
+    }else{
+      if(inputs.every(x=>!x))continue;
+      if(inputs.length!==5){status("কনটেন্টের তথ্য অসম্পূর্ণ।");return;}
+      values.push(inputs);
+    }
+  }
+  if(!values.length){status("কমপক্ষে একটি কনটেন্ট যোগ করুন।");return;}
+  const payload={kind:k,title:title,published:$("saPublished").checked};
+  if(k==="quiz")payload.questions=values;else payload.items=values;
+  this.disabled=true;
+  try{
+    await call("saveContent",[k,payload]);
+    docs[k]={id:k,...payload};
+    applyDoc(docs[k]);
+    status("সেভ সফল হয়েছে। অনলাইন কনটেন্ট আপডেট হয়েছে।");
+    if(k==="quiz")qs.splice(0,qs.length,...values);
+    else{data[k].title=title;data[k].items=values;}
+  }catch(e){status("Save ব্যর্থ: "+e.message);}
+  finally{this.disabled=false;}
+});
+$("saDeleteDoc").addEventListener("click",async()=>{
+  const k=kindNow();
+  if(!docs[k]){status("এই বিষয়ের কোনো অনলাইন ডকুমেন্ট পাওয়া যায়নি।");return;}
+  if(!confirm("অনলাইন থেকে সম্পূর্ণ বিষয়টি মুছে ফেলবেন?"))return;
+  try{
+    await call("deleteContent",[k]);
+    delete docs[k];
+    status("অনলাইন ডকুমেন্ট মুছে ফেলা হয়েছে। অ্যাপের প্রাথমিক কনটেন্ট থাকবে।");
+    loadEditor();
+  }catch(e){status("Delete ব্যর্থ: "+e.message);}
+});
+
+// শিক্ষার্থীর অ্যাপে প্রকাশিত অনলাইন কনটেন্ট সিঙ্ক
+window.addEventListener("load",function(){
+  if(!bridge)return;
+  call("fetchContent",[]).then(result=>{
+    (result.data||[]).forEach(applyDoc);
+  }).catch(e=>{
+    console.log("Sujana content sync:",e.message);
+  });
+});
+})();
+</script>
+
 </body></html>
