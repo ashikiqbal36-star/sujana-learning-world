@@ -589,6 +589,66 @@ window.addEventListener("load",function(){
   });
 });
 })();
+
+
+/* SUJANA_BULK_IMPORT_V1 */
+(function setupBulkImport(){
+  const rows = $("saRows");
+  if(!rows || typeof addRow !== "function") return;
+
+  const wrap = document.createElement("div");
+  wrap.id = "saBulkImport";
+  wrap.style.cssText =
+    "margin:14px 0;padding:12px;border:1px solid #8885;border-radius:12px;";
+
+  const heading = document.createElement("div");
+  heading.textContent = "📥 একসাথে অনেক তথ্য যোগ করুন (Bulk Import)";
+  heading.style.cssText = "font-weight:bold;margin-bottom:8px;";
+
+  const help = document.createElement("div");
+  help.textContent =
+    "প্রতি লাইনে লিখুন: বাংলা নাম | বাংলা বিবরণ | English name | English description | Emoji";
+  help.style.cssText = "font-size:13px;margin-bottom:8px;";
+
+  const area = document.createElement("textarea");
+  area.id = "saBulkText";
+  area.rows = 7;
+  area.placeholder =
+    "টিয়া | টিয়া সবুজ রঙের সুন্দর পাখি। | Parrot | A beautiful green bird. | 🦜";
+  area.style.cssText =
+    "width:100%;box-sizing:border-box;padding:10px;border-radius:8px;";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = "তালিকা Import করুন";
+  btn.style.cssText = "margin-top:8px;padding:10px 16px;border-radius:8px;";
+
+  btn.addEventListener("click", function(){
+    const lines = area.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(!lines.length){
+      status("আগে তথ্য Paste করুন।");
+      return;
+    }
+
+    const parsed = [];
+    for(let i=0;i<lines.length;i++){
+      const fields = lines[i].split("|").map(x=>x.trim());
+      if(fields.length !== 5 || fields.some(x=>!x)){
+        status("লাইন "+(i+1)+"-এ সমস্যা। প্রতিটি লাইনে ঠিক ৫টি তথ্য দিন।");
+        return;
+      }
+      parsed.push(fields);
+    }
+
+    parsed.forEach(item=>addRow(item));
+    area.value = "";
+    status(parsed.length+"টি নতুন Row তৈরি হয়েছে। এখন Save করুন।");
+  });
+
+  wrap.append(heading, help, area, btn);
+  rows.insertAdjacentElement("afterend", wrap);
+})();
+
 </script>
 
 </body></html>
