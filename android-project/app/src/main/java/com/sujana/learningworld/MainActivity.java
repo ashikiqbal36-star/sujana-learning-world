@@ -120,7 +120,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.evaluateJavascript(
             "(function(){try{return window.sujanaHandleAndroidBack ? (window.sujanaHandleAndroidBack() ? 'handled' : 'exit') : 'exit';}catch(e){return 'exit';}})();",
             result -> {
-                if (!"\\"handled\\"".equals(result)) {
+                if (!"\"handled\"".equals(result)) {
                     finish();
                 }
             }
