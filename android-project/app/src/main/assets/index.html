@@ -62,6 +62,7 @@ numbers:{title:"সংখ্যা | Numbers",items:[["১","এক","1","One","
 colors:{title:"রং চিনি | Colors",items:[["লাল","লাল রং","Red","Red color","🔴"],["নীল","নীল রং","Blue","Blue color","🔵"],["হলুদ","হলুদ রং","Yellow","Yellow color","🟡"],["সবুজ","সবুজ রং","Green","Green color","🟢"],["কমলা","কমলা রং","Orange","Orange color","🟠"],["গোলাপি","গোলাপি রং","Pink","Pink color","🌸"],["বেগুনি","বেগুনি রং","Purple","Purple color","🟣"],["সাদা","সাদা রং","White","White color","⚪"]]},
 animals:{title:"পশু-পাখি | Animals",items:[["বিড়াল","বিড়াল","Cat","Cat","🐱"],["কুকুর","কুকুর","Dog","Dog","🐶"],["গরু","গরু","Cow","Cow","🐮"],["হাতি","হাতি","Elephant","Elephant","🐘"],["পাখি","পাখি","Bird","Bird","🐦"],["মাছ","মাছ","Fish","Fish","🐟"],["সিংহ","সিংহ","Lion","Lion","🦁"],["খরগোশ","খরগোশ","Rabbit","Rabbit","🐰"],["হাঁস","হাঁস","Duck","Duck","🦆"],["ঘোড়া","ঘোড়া","Horse","Horse","🐴"]]},
 shapes:{title:"আকৃতি | Shapes",items:[["গোল","বৃত্ত","Circle","Circle","⭕"],["চৌকো","বর্গ","Square","Square","🟦"],["ত্রিভুজ","ত্রিভুজ","Triangle","Triangle","🔺"],["আয়ত","আয়তক্ষেত্র","Rectangle","Rectangle","▭"],["তারা","তারার আকৃতি","Star","Star","⭐"],["হৃদয়","হৃদয়","Heart","Heart","💗"]]},
+daily:{title:"আজকের চ্যালেঞ্জ | Daily Challenge",items:[["১","এক","1","One","⭐"],["২","দুই","2","Two","🎈"],["৩","তিন","3","Three","🌸"],["লাল","লাল রং","Red","Red color","🔴"],["বিড়াল","বিড়াল","Cat","Cat","🐱"]]},
 rhymes:{title:"ছড়া ও শব্দ | Words",items:[["মা","মা","Mother","Mother","👩"],["বাবা","বাবা","Father","Father","👨"],["বই","বই","Book","Book","📚"],["ফুল","ফুল","Flower","Flower","🌷"],["চাঁদ","চাঁদ","Moon","Moon","🌙"],["সূর্য","সূর্য","Sun","Sun","☀️"]]}
 };
 const qs=[["🍎","Apple কোনটি?",["আপেল","আম","কলা","কমলা"],0],["🐱","Cat মানে কী?",["কুকুর","বিড়াল","গরু","মাছ"],1],["🔴","Red মানে কোন রং?",["নীল","সবুজ","লাল","হলুদ"],2],["🐘","Elephant মানে কী?",["হাতি","পাখি","ঘোড়া","বিড়াল"],0],["⭐","Star মানে কী?",["চাঁদ","সূর্য","তারা","ফুল"],2],["🐶","Dog মানে কী?",["বিড়াল","কুকুর","মাছ","গরু"],1],["🟢","Green মানে কোন রং?",["লাল","সবুজ","কালো","সাদা"],1],["🐦","Bird মানে কী?",["মাছ","হাতি","পাখি","গরু"],2]];
@@ -86,4 +87,141 @@ $("voiceBn").onclick=()=>speak("সুজানা, চলো আমরা শ�
 $("voiceEn").onclick=()=>speak("Hello Sujana! Let's learn and play!","en-US");
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
+
+<script>
+/* SUJANA_DIAGNOSTICS_SYSTEM_V1 */
+(function () {
+  "use strict";
+
+  const KEY = "sujana_error_logs";
+
+  function readLogs() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLog(type, message, source, line) {
+    try {
+      const logs = readLogs();
+      logs.push({
+        time: new Date().toISOString(),
+        type: String(type || "Error"),
+        message: String(message || ""),
+        source: String(source || ""),
+        line: Number(line || 0)
+      });
+      localStorage.setItem(KEY, JSON.stringify(logs.slice(-30)));
+    } catch (e) {
+      console.warn("Sujana diagnostic storage unavailable", e);
+    }
+  }
+
+  window.addEventListener("error", function (event) {
+    saveLog(
+      "JavaScript Error",
+      event.message,
+      event.filename,
+      event.lineno
+    );
+  });
+
+  window.addEventListener("unhandledrejection", function (event) {
+    saveLog(
+      "Promise Error",
+      event.reason && event.reason.message
+        ? event.reason.message
+        : event.reason,
+      "",
+      0
+    );
+  });
+
+  window.getSujanaDiagnostics = function () {
+    return {
+      app: "Sujana Learning World",
+      diagnosticVersion: 1,
+      generatedAt: new Date().toISOString(),
+      platform: navigator.userAgent,
+      online: navigator.onLine,
+      errors: readLogs()
+    };
+  };
+
+  window.clearSujanaDiagnostics = function () {
+    try {
+      localStorage.removeItem(KEY);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  window.addEventListener("load", function () {
+    if (document.getElementById("sujanaDiagnosticButton")) return;
+
+    const button = document.createElement("button");
+    button.id = "sujanaDiagnosticButton";
+    button.type = "button";
+    button.textContent = "⚙ সমস্যা রিপোর্ট";
+    button.setAttribute("aria-label", "অ্যাপের সমস্যা রিপোর্ট দেখুন");
+
+    button.style.cssText =
+      "position:fixed;bottom:10px;left:10px;z-index:99999;" +
+      "padding:9px 12px;border:0;border-radius:20px;" +
+      "background:#263b70;color:white;font-size:12px;" +
+      "box-shadow:0 2px 8px #0004;";
+
+    button.addEventListener("click", function () {
+      const report = JSON.stringify(
+        window.getSujanaDiagnostics(),
+        null,
+        2
+      );
+
+      const panel = document.createElement("div");
+      panel.style.cssText =
+        "position:fixed;inset:5%;z-index:100000;" +
+        "background:white;color:#111;padding:14px;" +
+        "border:2px solid #263b70;border-radius:12px;" +
+        "display:flex;flex-direction:column;gap:8px;";
+
+      const heading = document.createElement("b");
+      heading.textContent = "Sujana App Diagnostic Report";
+
+      const area = document.createElement("textarea");
+      area.value = report;
+      area.readOnly = true;
+      area.style.cssText =
+        "flex:1;width:100%;font-size:11px;";
+
+      const copy = document.createElement("button");
+      copy.textContent = "রিপোর্ট কপি করুন";
+      copy.onclick = function () {
+        area.select();
+        try {
+          document.execCommand("copy");
+          copy.textContent = "কপি হয়েছে";
+        } catch (e) {
+          copy.textContent = "লেখাটি সিলেক্ট করে কপি করুন";
+        }
+      };
+
+      const close = document.createElement("button");
+      close.textContent = "বন্ধ করুন";
+      close.onclick = function () {
+        panel.remove();
+      };
+
+      panel.append(heading, area, copy, close);
+      document.body.appendChild(panel);
+    });
+
+    document.body.appendChild(button);
+  });
+})();
+</script>
+
 </body></html>
