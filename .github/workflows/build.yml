@@ -10,7 +10,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -26,10 +25,6 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Accept Android SDK licenses
-        run: |
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses || true
-
       - name: Install Android SDK
         run: |
           sdkmanager --sdk_root="$ANDROID_HOME" --install \
@@ -37,9 +32,11 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+
       - name: Build APK
-        run: |
-          gradle -p android-project assembleDebug --no-daemon
+        run: gradle -p android-project assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -47,4 +44,4 @@ jobs:
           name: Sujana-Learning-World-APK
           path: android-project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days
